@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shapel Holdings - Inventory System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Login View -->
+        <div id="login-view" class="login-container glass-panel fade-in">
+            <h1>Shapel Holdings</h1>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Secure Access Portal</p>
+            <form id="login-form" class="flex flex-col gap-4">
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <div id="login-error" class="items-center" style="color: hsl(var(--danger)); display: none;"></div>
+                <button type="submit" class="btn btn-primary justify-between">
+                    <span>Login to Dashboard</span>
+                    <span>→</span>
+                </button>
+            </form>
+            <p class="mt-4" style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+                Default Admin: admin@shapel.com / password123
+            </p>
+        </div>
+
+        <!-- Admin Dashboard View -->
+        <div id="admin-view" class="hidden fade-in">
+            <header class="flex justify-between items-center mb-4" style="margin-bottom: 2rem;">
+                <div class="flex items-center gap-4">
+                    <h1 style="font-size: 1.8rem;">Admin Portal</h1>
+                    <span class="glass-panel" style="padding: 0.2rem 0.8rem; font-size: 0.8rem;">Manager Role</span>
+                </div>
+                <button id="logout-btn-admin" class="btn btn-danger">Logout</button>
+            </header>
+
+            <!-- Dashboard Summary Cards -->
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+                <div class="glass-panel p-4">
+                    <h3 style="color: var(--text-muted); font-size: 0.9rem;">Total Revenue</h3>
+                    <div id="stat-revenue" style="font-size: 2rem; font-weight: bold; color: hsl(var(--success));">$0.00
+                    </div>
+                </div>
+                <div class="glass-panel p-4">
+                    <h3 style="color: var(--text-muted); font-size: 0.9rem;">Inventory Value</h3>
+                    <div id="stat-value" style="font-size: 2rem; font-weight: bold; color: hsl(var(--secondary));">$0.00
+                    </div>
+                </div>
+                <div class="glass-panel p-4">
+                    <h3 style="color: var(--text-muted); font-size: 0.9rem;">Low Stock Alerts</h3>
+                    <div id="stat-alerts" style="font-size: 2rem; font-weight: bold; color: hsl(var(--danger));">0</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Sidebar -->
+                <nav class="glass-panel sidebar">
+                    <div class="nav-item active" onclick="app.showAdminTab('inventory')">Inventory</div>
+                    <div class="nav-item" onclick="app.showAdminTab('analytics')">Sales Analytics</div>
+                    <div class="nav-item" onclick="app.showAdminTab('settings')">Staff Management</div>
+                </nav>
+
+                <!-- Content Area -->
+                <main class="glass-panel p-4 h-full" style="position: relative; overflow-y: auto;">
+                    <!-- Inventory Tab -->
+                    <div id="tab-inventory">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2>Product Inventory</h2>
+                            <button onclick="app.openAddProductModal()" class="btn btn-primary">+ Add New Item</button>
+                        </div>
+                        <div class="table-container">
+                            <table id="inventory-table">
+                                <thead>
+                                    <tr>
+                                        <th>Barcode</th>
+                                        <th>Product</th>
+                                        <th>Stock</th>
+                                        <th>Supplier</th>
+                                        <th>Expiry</th>
+                                        <th>Reorder Level</th>
+                                        <th>Total Value</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody><!-- Injected by JS --></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Tab -->
+                    <div id="tab-analytics" class="hidden">
+                        <h2>Sales Analytics</h2>
+                        <div class="glass-panel p-4" style="margin-top: 1rem;">
+                            <h3>Recent Orders</h3>
+                            <div class="table-container">
+                                <table id="analytics-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Sales Rep</th>
+                                            <th>Items</th>
+                                            <th>Total Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Tab -->
+                    <div id="tab-settings" class="hidden">
+                        <h2>Staff Management</h2>
+                        <p style="color: var(--text-muted);">Manage user accounts and permissions here.</p>
+                        <!-- Future implementation -->
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- POS Sales View -->
+        <div id="pos-view" class="hidden fade-in">
+            <header class="flex justify-between items-center mb-4" style="margin-bottom: 1rem;">
+                <div class="flex items-center gap-4">
+                    <h1 style="font-size: 1.8rem;">Point of Sale</h1>
+                    <span id="pos-user-display" class="glass-panel"
+                        style="padding: 0.2rem 0.8rem; font-size: 0.8rem;">Sales Rep</span>
+                </div>
+                <button id="logout-btn-pos" class="btn btn-danger">Logout</button>
+            </header>
+
+            <div class="dashboard-grid" style="grid-template-columns: 1fr 350px;">
+                <!-- Product Grid -->
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-2">
+                        <input type="text" id="rf-scanner" placeholder="Scan Barcode (RF Input)..."
+                            style="flex: 1; border: 2px solid var(--primary);" autofocus>
+                        <input type="text" id="pos-search" placeholder="Search products..." style="flex: 1;">
+                    </div>
+                    <div id="pos-products" class="product-grid">
+                        <!-- Products injected here -->
+                    </div>
+                </div>
+
+                <!-- Cart Sidebar -->
+                <div class="glass-panel p-4 cart-panel">
+                    <h2>Current Order</h2>
+                    <div id="cart-items" class="cart-items">
+                        <!-- Cart Items -->
+                    </div>
+                    <div class="mt-auto">
+                        <div class="flex justify-between mb-4" style="font-size: 1.2rem; font-weight: bold;">
+                            <span>Total</span>
+                            <span id="cart-total">$0.00</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <button id="pay-cash" onclick="app.setPaymentMethod('Cash')"
+                                class="btn btn-outline active-payment">Cash 💵</button>
+                            <button id="pay-card" onclick="app.setPaymentMethod('Card')" class="btn btn-outline">Card
+                                💳</button>
+                        </div>
+
+                        <button onclick="app.processCheckout()" class="btn btn-primary w-full justify-between">
+                            <span>Complete Sale</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div id="product-modal" class="modal-overlay hidden">
+            <div class="glass-panel modal">
+                <h2>Add/Edit Product</h2>
+                <form id="product-form" class="flex flex-col gap-4">
+                    <input type="hidden" id="prod-id">
+                    <div class="flex gap-2">
+                        <input type="text" id="prod-barcode" placeholder="Barcode" required>
+                        <input type="text" id="prod-name" placeholder="Product Name" required>
+                    </div>
+                    <input type="text" id="prod-img" placeholder="Image URL / Path (e.g. /images/item.png)">
+                    <input type="text" id="prod-desc" placeholder="Description">
+                    <div class="flex gap-2">
+                        <input type="text" id="prod-category" placeholder="Category" required>
+                        <input type="text" id="prod-supplier" placeholder="Supplier Name">
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="number" id="prod-price" placeholder="Price" step="0.01" required>
+                        <input type="number" id="prod-qty" placeholder="Quantity" required>
+                    </div>
+                    <div class="flex gap-2">
+                        <!-- Renamed placeholder to Reorder Level -->
+                        <input type="number" id="prod-threshold" placeholder="Reorder Level" value="10">
+                        <input type="date" id="prod-expiry" placeholder="Expiry Date">
+                    </div>
+
+                    <div class="flex gap-4 mt-4">
+                        <button type="button" onclick="app.closeModal('product-modal')"
+                            class="btn btn-danger">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Receipt Modal -->
+        <div id="receipt-modal" class="modal-overlay hidden">
+            <div class="glass-panel modal" style="background: white; color: black; width: 400px;">
+                <div id="receipt-content" style="padding: 1rem; text-align: center;">
+                    <h2 style="color: black;">RECEIPT</h2>
+                    <p id="receipt-date">Date: </p>
+                    <hr style="margin: 1rem 0;">
+                    <div id="receipt-items" style="text-align: left;"></div>
+                    <hr style="margin: 1rem 0;">
+                    <h3 style="color: black; text-align: right;" id="receipt-total">Total: </h3>
+                </div>
+                <div class="flex gap-2 justify-between mt-4 no-print">
+                    <button onclick="app.closeModal('receipt-modal')" class="btn btn-danger">Close</button>
+                    <button onclick="window.print()" class="btn btn-primary">Print</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
